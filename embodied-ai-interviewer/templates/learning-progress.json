@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "candidate": {
+    "name": "朱劲翔",
+    "target_roles": [
+      "具身智能算法",
+      "机器人学习",
+      "VLA",
+      "强化学习算法"
+    ]
+  },
+  "review_intervals_days": [1, 3, 7, 14, 30],
+  "mastery_scale": {
+    "unassessed": "新题未评估",
+    "not_mastered": "0-3分",
+    "insufficient": "4-5分",
+    "basic": "6-7分",
+    "proficient": "8-9分",
+    "deep": "10分"
+  },
+  "summary": {
+    "total_sessions": 0,
+    "total_answered": 0,
+    "average_score": null,
+    "last_session_date": null
+  },
+  "records": [
+    {
+      "question_id": "EXAMPLE-000",
+      "category": "reinforcement-learning",
+      "asked_date": null,
+      "answer_summary": "",
+      "score": null,
+      "error_reason": [],
+      "mastery_level": "unassessed",
+      "review_count": 0,
+      "interval_stage": 0,
+      "next_review_date": null,
+      "needed_hints": false,
+      "notes": "示例占位记录，初始化实际档案时可清空或替换"
+    }
+  ]
+}
