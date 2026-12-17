@@ -22,6 +22,7 @@
 │   │   ├── robot-control.md         # 运动学/动力学、导纳/阻抗力控与接触稳定性题库
 │   │   ├── deployment.md            # 真机底座、同步对齐、异步推理与安全工程题库
 │   │   ├── project-interview.md     # 基于真实仓库（MoCo-VLA / NeroL20-agentic）的简历深挖题库
+│   │   ├── stress-interview.md      # 针对简历四大项目的 58 题压力面试专项题库（含代码/实验核查点）
 │   │   └── coding.md                # 手撕代码题库（PyTorch 模块 / RL / 机器人几何计算）
 │   └── templates/                   # 独立学习记录初始化模板
 │       ├── learning-progress.json

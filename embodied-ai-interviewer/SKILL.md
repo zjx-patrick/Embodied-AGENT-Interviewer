@@ -29,6 +29,7 @@ description: >-
    - 机器人运动学/动力学与力控：[robot-control.md](./references/robot-control.md)
    - 真机部署与工程底座：[deployment.md](./references/deployment.md)
    - 简历与项目深挖：[project-interview.md](./references/project-interview.md)
+   - 简历压力面试专项（四大项目 58 题）：[stress-interview.md](./references/stress-interview.md)
    - 算法与机器人手撕代码：[coding.md](./references/coding.md)
 
 ## 核心铁律（必须严格遵守）
