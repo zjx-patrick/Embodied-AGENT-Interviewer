@@ -1,82 +1,155 @@
-# VLA 模型题库（Vision-Language-Action Models）
+# VLA 模型架构题库（Vision-Language-Action Models）
 
-> 题库约定：覆盖 VLA 主流架构路线、动作表征（离散 Token vs 连续 Flow/Diffusion）、SmolVLA / $\pi_0$ / OpenVLA 对比以及后训练与在线适应。
+> 本题库已完整融合候选人历史关注问题（#03 共 24 项），系统覆盖 RT-2、OpenVLA、$\pi_0$/$\pi_{0.5}$、SmolVLA、GR00T、FAST/VQ-VAE 动作分词、CoT/世界模型、Agentic PyRUA 及泛化评估。
 
 ---
 
-## VLA-001：离散动作 Token（如 OpenVLA / FAST）vs 连续动作专家（如 $\pi_0$ / SmolVLA）
+## VLA-001：VLA 相比传统视觉运动策略的优势，以及 RT-2 与 OpenVLA 的架构对比
 
 - **题目编号**：`VLA-001`
+- **覆盖原题**：VLA 相对于传统视觉运动策略的优势是什么？｜OpenVLA 的完整网络架构是什么？｜RT-2 与 OpenVLA 有什么区别？
 - **难度**：基础
-- **知识标签**：`VLA`, `Action Tokenization`, `Flow Matching`, `SmolVLA`, `Pi0`
+- **知识标签**：`VLA`, `RT-2`, `OpenVLA`, `Prismatic VLM`, `Discrete Action`
 - **考察重点**：
-  - 对比将连续动作离散化进 LLM 词表（256-bin / FAST DCT）与外挂连续 Action Expert（Diffusion / Flow Matching）的本质差异。
-  - 分析二者在高频连续控制、精密装配（毫米级误差）、训练效率与推理延迟上的取舍。
+  - 说清 VLA 通过继承互联网级 VLM 预训练先验带来的开放语义、跨物体/场景泛化与多任务统一表征优势（同时客观看待高频精密控制短板）。
+  - 准确描述 OpenVLA 的双视觉编码器（SigLIP + DINOv2）+ Projector + Llama-2 7B + 256-bin 离散动作架构，并对比 RT-2。
 - **参考答案**：
-  - **离散动作 Token（如 OpenVLA 256-bin）**：直接复用 VLM 自回归交叉熵损失，架构最统一、天然支持多模态分布；但逐维离散化存在量化误差，且预测长 Action Chunk 时自回归 token 数线性暴增导致推理太慢（FAST 通过 DCT + BPE 压缩动作序列可大幅缓解长度问题，但仍受限于离散解码与高频微调精度）。
-  - **连续 Action Expert（如 $\pi_0$、SmolVLA）**：VLM 主干负责视觉—语言—状态前缀理解（输出 KV/hidden），轻量级连续 Action Expert 通过 Flow Matching 一次性并行去噪生成整个连续 Action Chunk，保留毫米级连续精度、避免自回归串行瓶颈，更适合 10–50 Hz 真机灵巧/精密操作。
+  1. **VLA 相对传统视觉运动策略（如单任务 ResNet+ACT/DP）的优势**：（1）继承大规模 VLM 的开放世界语义理解、空间常识与多任务指令跟随能力；（2）跨物体外观、背景扰动和未见语言指令的零样本/少样本泛化更强；（3）可用单一权重统一大量技能并通过海量跨本体数据（OXE）持续 Scaling。
+  2. **OpenVLA 完整架构**：融合 **SigLIP（强高层语义）+ DINOv2（强细粒度空间几何）** 双路视觉特征拼接 → 经 2 层 MLP Projector 映射到 LLM 词向量空间 → 与语言指令 Token 拼接送入 **Llama-2 7B** → 将 7 维连续动作（6D 末端增量 + 夹爪）按分位数（1%–99% 去离群点）划分为 **256 个离散桶**，直接覆写词表末尾 256 个低频词，以标准自回归交叉熵损失逐维预测 7 个动作 Token。
+  3. **RT-2 vs OpenVLA**：
+     - **基座与开放性**：RT-2 基于 Google 闭源 PaLI-X (55B) / PaLM-E (12B) 并采用 Web 数据与机器人数据协同微调（Co-fine-tuning）；OpenVLA 基于开源 Prismatic-7B（SigLIP+DINOv2+Llama-2），仅 7B 参数但双视觉编码器空间表征更强，并在 970K OXE 数据上全开源、支持 LoRA 高效微调。
+     - **动作解码共性**：早期版本均为单步离散自回归（频率低 ~3–5 Hz，存在量化误差与缺 Action Chunking，后续由 OpenVLA-OFT 等并行解码/连续头改进）。
 - **常见错误**：
-  - 把 SmolVLA 误说成纯自回归离散 token 输出，或混淆 VLM Prefix 与 Action Expert 之间的注意力掩码（Block-wise Causal / Bidirectional Attention）。
+  - 漏掉 OpenVLA 的双视觉编码器（只说 ViT 或只说 SigLIP），说不出为什么同时需要 SigLIP 和 DINOv2。
 - **可选追问**：
-  1. 在 SmolVLA / $\pi_0$ 中，VLM Prefix、Proprioception State、Action Chunk 之间的 Attention Mask 通常如何设计？为什么 Action Chunk 内部常用双向注意力而不让 Prefix 看到 Action？
-  2. 如果要把双指触觉 token 注入 SmolVLA，你选择注入到 VLM Prefix 还是只喂给 Action Expert？各自有什么利弊？
+  1. OpenVLA 用 1%–99% 分位数归一化而不是 min-max 归一化做 256-bin 离散化，解决了什么实际数据问题？
+  2. 既然 VLA 语义泛化强，为什么在 1 mm 精密插孔真机上单靠微调 VLA 成功率往往只有 30% 左右？
 
 ---
 
-## VLA-002：VLA 动作空间选择（绝对位姿 vs 增量位姿 vs 关节角）与归一化契约
+## VLA-002：$\pi_0$、$\pi_{0.5}$、SmolVLA 与 GR00T 的核心架构对比
 
 - **题目编号**：`VLA-002`
+- **覆盖原题**：π0、π0.5 和 SmolVLA 的架构有什么区别？｜GR00T 的动作专家如何读取 VLM 特征？
 - **难度**：进阶
-- **知识标签**：`Action Space`, `Normalization`, `Coordinate Frame`, `Distribution Shift`
+- **知识标签**：`Pi0`, `Pi0.5`, `SmolVLA`, `GR00T`, `VLM-Action Expert`
 - **考察重点**：
-  - 理解绝对 TCP 位姿、相对增量（Delta EEF）与关节空间（Joint Position）在泛化性、误差累积、奇异点与跨本体迁移上的差异。
-  - 掌握真机训练与部署中“归一化统计量契约（Mean/Std vs Quantile）”和姿态表示（Euler / Rotvec / 6D Rotation）的工程坑点。
+  - 精准横向对比四大主流连续动作 VLA 在 VLM 规模、特征交互方式（联合注意力 vs 交替注意力 vs 交叉注意力）、训练范式（开放世界 Co-training + 高层子任务规划）上的差异。
 - **参考答案**：
-  - **绝对 TCP 位姿**：空间锚定明确、不易漂移，且能直接作为导纳控制平衡位姿 `T_nom`；缺点是对相机/工位重排泛化较弱。
-  - **相对增量位姿**：局部泛化强、对工位平移不敏感；缺点是在闭环中易产生漂移累积，且接触受阻时若连续叠加增量容易导致虚拟目标越推越深（Windup）。
-  - **关节空间**：无 IK 多解和奇异点风险、适合双臂/灵巧手直接跟踪；缺点是跨机器人本体几乎不可迁移。
-  - **姿态表示与归一化**：欧拉角有万向节锁，旋转向量在 $\pm\pi$ 处存在符号跳变（双覆盖），神经网络常需 6D 连续表示或局部小增量校验；此外训练与在线微调必须严格锁定归一化契约（如 quantile/mean-std 版本校验），否则残差尺度与动作边界会完全错位。
+  1. **$\pi_0$**：基于 PaliGemma-3B（SigLIP + Gemma-2B）作为 VLM 主干，外挂一个约 300M 参数的同层数 **Gemma Action Expert**，采用 **Mixture-of-Experts 风格的逐层 Masked Joint Attention**（共享注意力算子但各自独立 QKV/FFN 权重），通过 Flow Matching 输出 50 步连续动作块。
+  2. **$\pi_{0.5}$**：在 $\pi_0$ 基础上主打**开放世界家庭环境泛化**，核心升级在于**异构数据联合训练（Web VQA + 边界框/指向定位 + 人类语言子任务分解 + 跨本体机器人数据）**与**分层推理**：同一模型先自回归输出高层文本子任务（High-level Subtask Prediction），再基于该子任务条件经 Flow Matching 动作专家生成低层连续动作块（结合 FAST 离散预训练辅助加速表征学习）。
+  3. **SmolVLA**：面向消费级 GPU 打造的轻量级开源 VLA（约 450M 参数，基于 SmolVLM-2 + 轻量级 Action Expert）。关键工程瘦身：（1）**截断只用 VLM 前半部分层**（如只取前一半 Transformer 层特征，显著降算力与延迟）；（2）视觉 Token 经 Pixel Shuffle / 压缩减少序列长度；（3）Action Expert 采用 **Cross-Attention 与 Self-Attention 交替层（Interleaved Attention）** 并支持异步推理栈。
+  4. **GR00T（如 GR00T N1）**：明确划分为 **System 2（冻结/微调的 VLM 视觉语言主干，如 Eagle-2）** 与 **System 1（DiT Diffusion/Flow Action Expert）**。GR00T 的动作专家并非与 VLM 逐层共享 Joint Self-Attention，而是提取 VLM 指定中高层输出的隐藏状态序列作为条件，在 DiT 动作专家的每一层中通过 **Cross-Attention（Action Tokens 作 Q，VLM 隐藏特征作 K/V）** 并配合时间步 $t$ 的 AdaLN 条件调制来读取 VLM 特征，同时兼容异构本体状态/动作投影头（Embodiment-specific Encoders/Decoders）。
 - **常见错误**：
-  - 忽视旋转向量的 $-\pi / +\pi$ 翻转不连续性，直接对 rotvec 做线性插值或 MSE 回归导致末端突然反转 360°。
+  - 混淆 $\pi_0$（逐层 Joint Attention）、SmolVLA（交替 Cross/Self-Attention + 截断 VLM 层）和 GR00T（DiT 通过 Cross-Attention 读取 VLM 指定层隐藏特征）的特征交互机制。
 - **可选追问**：
-  1. 在你的 `MoCo-VLA` 代码里，为什么强调“完整动作不裁剪为 `[-1, 1]`”，并且在线 RL 时必须校验 `actor_parameterization` 和 `residual_scale`？
-  2. 如果采用 Mean/Std 归一化，当某一个动作维度在演示数据里几乎不变（std 极小）时，训练和残差叠加会出现什么灾难？
+  1. SmolVLA 为什么不取 VLM 最后一层，而是截断只用前半层特征？VLM 浅中层和最深层特征对控制任务有什么区别？
+  2. $\pi_{0.5}$ 在预训练阶段同时用 FAST 离散动作 token 和连续 Flow Matching，两者在梯度流上是如何配合的？
 
 ---
 
-## VLA-003：冻结上游 VLA + 表征压缩（RLT）vs 端到端全参微调
+## VLA-003：$\pi_0$ 联合 Attention、SmolVLA 交替 Attention 与 Action Expert 张量维度流转
 
 - **题目编号**：`VLA-003`
+- **覆盖原题**：π0 的联合 Attention 是如何实现的？｜SmolVLA 为什么采用交替 Attention 结构？｜VLM 与 Action Expert 如何进行特征交互？｜Action Expert 的输入输出分别是什么？｜Action Expert 的张量维度如何变化？｜VLM 的各层特征是否参与动作生成？
 - **难度**：困难
-- **知识标签**：`RLT`, `Representation Compression`, `Online RL`, `Catastrophic Forgetting`
+- **知识标签**：`Joint Attention`, `Alternating Attention`, `Tensor Shapes`, `Action Expert`, `Layer Interaction`
 - **考察重点**：
-  - 分析真机在线 RL（仅 30–50 个 episode）场景下，直接端到端微调十亿级参数 VLA 会面临的灾难性遗忘、显存/推理吞吐瓶颈及样本效率问题。
-  - 理解类似 RLT（RL Token）用离线自编码器把变长多模态 Prefix 压缩为固定低维 `z_rl` 的设计动机与潜在信息损失。
+  - 能够画清 VLM 与 Action Expert 的三种主流交互方式（逐层 Joint Attention、交替 Cross/Self-Attention、单层输出 Cross-Attention）。
+  - 准确报出 Action Expert 每一步的输入、内部隐藏维度变化与输出张量形状。
 - **参考答案**：
-  - 真机在线 RL 交互极其昂贵（几十轮，数千步），直接用高频高方差的 TD 梯度更新十亿级 VLM 参数极易摧毁预训练视觉语义表征，且每步反传 VLM 无法满足在线训练吞吐与低延迟推理要求。
-  - 将上游触觉增强 SmolVLA 冻结，在离线阶段训练 Transformer Autoencoder（如 `RLTokenEncoder` 将变长 VLM tokens 压缩为单向量 `z_rl ∈ R^960`，`RLTokenDecoder` 以 Teacher-Forcing 重建原序列），在线阶段只训练轻量级 Actor/Critic，可以：（1）保住多模态语义与动作先验；（2）将在线更新压缩到毫秒级、实现极高 UTD Ratio；（3）支持 Replay Buffer 直接存紧凑 `z_rl` 向量而非海量原始图像。
-  - **潜在局限**：重建目标（MSE 重建 VLM tokens）是无监督的，无法保证与精密接触强相关的细微几何/触觉线索一定被优先保留在单一 960 维瓶颈向量中——这也是为什么在线阶段仍需额外直连 18 维实时腕力/导纳状态的原因。
+  1. **$\pi_0$ 联合 Attention 实现**：VLM 与 Action Expert 拥有**相同层数与相同 Attention Head 维度 $d_k$**（虽然专家隐藏宽 $D_{\text{exp}} < D_{\text{vlm}}$，但映射到相同的 $H \times d_k$ 空间）。每一层中，Prefix 经 VLM 的 $W_{Q,K,V}^{\text{vlm}}$ 投影，Suffix 经 Action Expert 的 $W_{Q,K,V}^{\text{exp}}$ 投影，沿序列维拼接成 $[Q_{\text{pre}}, Q_{\text{suf}}]$、$[K_{\text{pre}}, K_{\text{suf}}]$、$[V_{\text{pre}}, V_{\text{suf}}]$ 做一次带块状 Mask 的统一 Attention，输出切分回两路各自过各自的 $W_O$ 和 FFN。
+  2. **SmolVLA 为何用交替 Attention**：SmolVLA 的 Action Expert 层交替排列 **Cross-Attention 层**（Suffix 作 Q，读取对应 VLM 层的 Prefix KV）与 **Causal/Bidirectional Self-Attention 层**（仅在 Action Chunk 内部交互）。相比全层 Joint Attention，它避免了把冗长 Prefix 反复送入所有动作层做全拼接计算，大幅降低 FLOPs 与延迟，同时保留了多尺度跨层特征读取与动作块内部时序建模能力。
+  3. **VLM 各层特征是否参与动作生成**：取决于架构——在 $\pi_0$ 和 SmolVLA 中，**VLM 的多/各层 KV 逐层对应参与** Action Expert 的对应层（SmolVLA 通常取前 $N/2$ 层）；而在 GR00T 或普通单层融合架构中，仅抽取 VLM 某指定中高层（或最后一层）输出作为 Cross-Attention 的 K/V。逐层交互能同时利用浅层空间定位细节与深层语义信息。
+  4. **Action Expert 的输入输出与张量维度变化**（以 batch $B$、动作块长 $H_a=50$、动作维 $d_a=7$、状态维 $d_s=6$、专家隐藏维 $D_e$ 为例）：
+     - **输入**：带噪动作块 $A_t \in \mathbb{R}^{B \times H_a \times d_a}$ + 时间步 $t \in \mathbb{R}^{B \times 1}$ + 本体状态 $s \in \mathbb{R}^{B \times d_s}$（+ 缓存的 Prefix KV）。
+     - **输入投影**：动作经线性/MLP 投影并融合 Sinusoidal/MLP 时间嵌入 $e_t$ → $[B, H_a, D_e]$；状态投影为 $[B, 1, D_e]$（或拼进 Prefix）；拼接后 Suffix 序列为 $[B, L_s, D_e]$。
+     - **Transformer 层间流转**：经过 $L$ 层 Attention + FFN，张量始终保持 $[B, L_s, D_e]$（多头计算内部临时 reshape 为 $[B, N_h, L_s, d_k]$）。
+     - **输出头**：截取动作对应切片 $[B, H_a, D_e]$ → 经线性层 `action_out_proj` 映射回原始动作空间 $[B, H_a, d_a]$，输出预测的速度场 $v_\theta \in \mathbb{R}^{B \times 50 \times 7}$。
 - **常见错误**：
-  - 只夸压缩“省显存、训练快”，完全没意识到无监督自编码压缩可能丢失高频空间/接触细节（Information Bottleneck 风险）。
+  - 以为 VLM 宽度（如 2048）和 Action Expert 宽度（如 1024）不同就不能做联合 Attention（实际上只要 Q/K/V 投影后的 `num_heads * head_dim` 一致即可拼接！）。
 - **可选追问**：
-  1. 如果不用自编码重建 loss，还可以用什么目标训练 `RLTokenEncoder`（例如动作预测辅助 loss 或接触状态预测辅助 loss）？各有什么利弊？
-  2. 既然上游 SmolVLA 已经融合了 AnyTouch2 触觉 token，为什么在线 Actor/Critic 还要额外输入 18 维腕力与导纳状态？
+  1. 在 SmolVLA 中，如果我们在 Prefix 里额外注入了 48 个 AnyTouch2 视触觉 Token，Action Expert 的输入输出维度会变吗？计算耗时主要增加在哪里？
+  2. 为什么 Action Expert 的宽度通常远小于 VLM 主干（例如 300M vs 3B）？
 
 ---
 
-## VLA-004：VLA 推理与真机控制的频率解耦（System 2 / System 1）
+## VLA-004：Prefix/Suffix Token 构成、Prefix KV 缓存与 50 步噪声生成动作全过程
 
 - **题目编号**：`VLA-004`
-- **难度**：进阶
-- **知识标签**：`Hierarchical Control`, `Async Inference`, `Real-time`, `System1-System2`
+- **覆盖原题**：Prefix 和 Suffix 分别包含哪些 Token？｜为什么 VLM 特征可以在去噪过程中缓存？｜Action Expert 为什么需要多层 Transformer？｜如何从随机噪声生成50步动作块？
+- **难度**：基础
+- **知识标签**：`Prefix-Suffix`, `KV Cache`, `Euler Integration`, `Action Chunk Generation`
 - **考察重点**：
-  - 理解大模型低频推理（5–15 Hz）与物理接触高频控制（100–500 Hz）的天然频率鸿沟。
-  - 能够设计完整的分层接口（上层规划什么、下层控制什么、安全边界放哪层）。
+  - 梳理一次完整推理从图像/语言/状态输入到 50 步干净动作输出的端到端执行流。
+  - 解释多层 Action Expert 表达力与多步去噪迭代的分工。
 - **参考答案**：
-  - 视觉-语言-动作大模型单次前向通常在 30–150 ms，仅能提供 5–20 Hz 的名义轨迹或动作块；而刚性/半刚性接触中碰撞力在 10–20 ms 内即可飙升至几十牛，绝不能等 VLA 下一帧回来再“躲力”。
-  - 因此工程上必须解耦为分层闭环：上层 VLA / 在线 RL 以 10 Hz 输出**名义动作块 + 任务级刚度参数**；中层滚动控制器负责异步排队、过期过滤与平滑插值；底层 100–500 Hz 伺服/导纳环直接接入高频六维力与关节反馈，执行局部柔顺让位、超力硬保护与关节限位拦截。
+  1. **Prefix 与 Suffix 构成**：
+     - **Prefix**：多视角相机图像 Patch Tokens + 语言指令 Text Tokens +（如有）视触觉 Tokens +（部分架构如 SmolVLA 也将当前本体状态 Token 放进 Prefix）。
+     - **Suffix**：带噪动作块 Tokens（如 50 个 Token，融合了时间步 $t$ 嵌入）+（部分架构如 $\pi_0$ 的本体状态 Token）。
+  2. **为何去噪过程可缓存 VLM 特征**：由于块状 Attention Mask 严格禁止 Prefix 关注 Suffix，在整轮 10 步去噪期间图像、语言、触觉等 Prefix 输入保持不变，其所有层的 $K_{\text{pre}}, V_{\text{pre}}$ 完全不随去噪步变化；因此只需 Prefill 1 次并缓存 KV，大幅节省 90% 以上的视觉-语言计算量。
+  3. **Action Expert 为何需要多层 Transformer**：单步速度场 $v_\theta(A_t, o, t)$ 是极其复杂的非线性函数，需要多层交互才能同时完成跨模态空间对齐（看懂目标在哪）、50 步未来轨迹的物理连贯性协调（起止衔接与运动学平滑）以及多模态分布分离；单层线性/浅层网络拟合能力严重不足。
+  4. **从随机噪声生成 50 步动作块全流程**：
+     1. 编码当前多模态观测为 Prefix，跑 1 次 VLM 主干得到并缓存各层 Prefix KV；
+     2. 采样初始高斯噪声 $x_0 \sim \mathcal{N}(0, I) \in \mathbb{R}^{1 \times 50 \times 7}$；
+     3. 设定步长 $\Delta t = 1 / N_{\text{step}}$（如 $N_{\text{step}}=10, \Delta t = 0.1$），循环 $k = 0 \dots 9$：将 $(x_{t_k}, t_k)$ 送入 Action Expert（读取缓存 Prefix KV）预测速度场 $v_k \in \mathbb{R}^{1 \times 50 \times 7}$，执行 Euler 更新 $x_{t_{k+1}} = x_{t_k} + \Delta t \cdot v_k$；
+     4. 结束得到归一化动作块 $x_1 \in \mathbb{R}^{50 \times 7}$，经反归一化（unnormalize）还原为物理位姿/关节与夹爪指令。
 - **常见错误**：
-  - 把“异步推理”当成降低单次模型推理延迟的手段，忽略异步只能隐藏等待空泡（消除停顿），并不能消除观测到执行的真实时间滞后（Sensor-to-Actuator Latency）。
+  - 忘记最后一步的反归一化，或误以为 50 步动作是像文本一样自回归一个接一个吐出来的（在 Flow Matching 中 50 步是**并行同时去噪**生成的！）。
 - **可选追问**：
-  1. 异步推理下，模型是基于 $t_0$ 时刻观测算出的动作块，在 $t_0 + \Delta t$ 才送达控制器，如果不做时间戳对齐和前缀丢弃，机器人会出现什么运动现象？
-  2. 在 `NeroL20-agentic`（PyRUA）中，LLM 决策周期更是秒级（几秒一个 Cell），它是如何与 100 Hz 底层伺服进程协作保证不撞机、不丢状态的？
+  1. 如果从同一帧观测出发，换两组不同的随机初始噪声 $x_0^{(1)}, x_0^{(2)}$，生成的 50 步动作块会有多大差异？在精密插孔真机里这种随机性是好事还是坏事？
+  2. 在真机控制时如果把初始噪声固定为 0（零噪声初始化）会怎样？
+
+---
+
+## VLA-005：离散动作 vs 连续动作、FAST 分词器与 VQ-VAE 动作编码
+
+- **题目编号**：`VLA-005`
+- **覆盖原题**：VLA 的离散动作与连续动作有什么区别？｜FAST 动作分词器的基本原理是什么？｜如何利用 VQ-VAE 对机器人动作进行编码？
+- **难度**：进阶
+- **知识标签**：`Discrete vs Continuous`, `FAST Tokenizer`, `DCT`, `BPE`, `VQ-VAE`
+- **考察重点**：
+  - 对比 256-bin 离散、FAST（DCT + BPE）离散、VQ-VAE 离散与 Flow Matching 连续四类动作表征的压缩率、精度、自回归速度与训练效率。
+- **参考答案**：
+  1. **离散动作 vs 连续动作**：
+     - **离散动作**：直接复用 LLM 的 Next-Token Prediction 交叉熵损失，架构极简且易与多模态文本联合训练；但朴素逐维分箱（256-bin）在高频（50 Hz）下相邻帧高度冗余、Token 序列极长（50 步 × 7 维 = 350 tokens），既慢又易陷入“复制上一步”的局部最优。
+     - **连续动作（Flow Matching / Diffusion）**：无量化误差、支持并行块生成、毫米级精密控制更自然；缺点是需外挂连续专家与多步 ODE 采样，难以直接复用标准离散自回归强化学习（如 GRPO）。
+  2. **FAST（Frequency-space Action Sequence Tokenization）原理**：针对高频动作序列时间强相关性：（1）对动作块做分位数归一化；（2）沿时间轴做 **DCT（离散余弦变换）**，将大部分能量集中到极少数低频系数上，高频微小系数经缩放取整归零；（3）将量化后的稀疏频域系数展平，再用 **BPE（字节对编码）** 合并高频子序列。可将 350 个动作数值压缩到约 30–60 个离散 Token，既保高频连续波形细节又大幅提速自回归训练（但在推理自回归解码速度上仍慢于连续 Flow 专家）。
+  3. **VQ-VAE 动作编码**：将动作块（如 $[H, d_a]$）经 1D CNN / Transformer Encoder 压缩为较短潜序列 $[L_z, D]$（如把 16 步压成 4 个 token），每个向量在离散码本（或 Residual VQ 多层残差码本，如 VQ-BeT）中查最近邻得到离散码索引；VLA/策略只需自回归预测这几个离散码，推理时查表送入冻结 VQ Decoder 还原连续动作块。相比朴素分箱保留了跨维/跨步协同结构，但需预训练并防止码本坍缩与跨本体码本不兼容。
+- **常见错误**：
+  - 只记得 FAST 用了 BPE，忘了最关键的第一步 **DCT 频域稀疏化**（直接对时域高频动作做 BPE 压缩率极差）。
+- **可选追问**：
+  1. FAST 分词器在遇到训练分布外（OOD）的突发高频剧烈动作或跨全新自由度本体时，可能会出现什么问题？
+  2. 为什么 $\pi_{0.5}$ 在预训练阶段用 FAST 监督来加速 VLM 学习，而最终真机部署还是用 Flow Matching 输出连续动作？
+
+---
+
+## VLA-006：动作提前预测、VLA 思维链（CoT）、世界模型、Agentic PyRUA 与泛化评估
+
+- **题目编号**：`VLA-006`
+- **覆盖原题**：如何训练模型提前预测下一个动作块？｜如何理解 VLA 中的思维链和显式推理？｜世界模型与 VLA 有什么区别？｜RUA、PyRUA 与传统 VLA 有什么区别？｜Agentic Robot 如何实现闭环操作？｜如何评价不同 VLA 的泛化能力？
+- **难度**：困难
+- **知识标签**：`Action Anticipation`, `Embodied CoT`, `World Model`, `PyRUA`, `Agentic Robot`, `Generalization`
+- **考察重点**：
+  - 系统把握前沿具身智能的四大演进方向：异步延迟补偿预预测、显式 CoT 分层推理、World Model vs VLA、零训练 Agentic 闭环，以及科学评估 VLA 泛化的方法论。
+- **参考答案**：
+  1. **训练提前预测下一个动作块**：为弥补真机异步推理的固定滞后 $d$ 步，可在训练数据构造时把目标动作块前移（从 $t$ 帧观测预测 $[t+d, t+d+H)$），或像 **RTC / 动作条件化预预测** 一样将当前正在执行的未来前缀动作作为条件输入给模型，让模型在条件约束下平滑补全后续轨迹。
+  2. **VLA 中的 CoT 与显式推理（如 ECoT / $\pi_{0.5}$）**：在生成低层动作前，先让 VLM 自回归输出中间结构化推理——例如任务分解（Subtask）、目标物体 2D 边界框/关键点、夹爪移动方向或物理约束判断，再以这些显式推理 Token 为条件生成动作。好处是显著增强长程规划、语义泛化与可解释性；代价是额外自回归解码增加推理延迟，工程上常采用“低频异步生成 CoT 子任务 + 高频生成动作块”的分频架构。
+  3. **世界模型（World Model）与 VLA 的区别**：
+     - **VLA** 是直接映射 $(o_t, \text{lang}) \mapsto a_{t:t+H}$ 的**条件策略模型**，聚焦“下一步怎么动”；
+     - **世界模型** 建模环境动力学 $P(o_{t+1} \mid o_t, a_t)$（视频预测或潜空间转移），聚焦“如果我这样动，世界会怎么变”。世界模型可用于反事实推演（MPC 规划）、离线合成交互数据、给 RL 提供想象滚出（Dreamer）或充当统一评测仿真器；当前趋势是将二者融合（Unified Video/World + Action Model）。
+  4. **RUA / PyRUA 与传统 VLA 的区别 & Agentic Robot 闭环机制**：
+     - 传统 VLA 依赖大规模遥操作数据训练端到端神经网络映射，强在毫秒级连续运动但长程推理弱、换任务常需重新数采微调；
+     - **RUA / PyRUA**（如 `NeroL20-agentic`）是**零训练 Agentic 具身范式**：利用强多模态大模型（单会话 `codex exec` + MCP）直接编写并执行沙盒持久 Python Cell，动态组合视觉 3D 定位（RGB-D）、十指触觉读取、运动原语（`move_J/move_L/hand`）与多模态图文操作经验，通过 **「感知观测 → 代码决策 → 底层安全执行 → 读取新 RGB-D/触觉反馈 → 异常纠错与跨步状态记忆」** 形成闭环。其边界在于决策频率为秒级、依赖底层原子技能与标定精度。
+  5. **科学评价 VLA 泛化能力（多维度正交拆解）**：绝不能只报单一训练环境成功率，应构建分层泛化评测矩阵：
+     - **L1 同分布复现（ID）**：位姿扰动、光照微变；
+     - **L2 视觉与物体泛化（OOD-Visual/Object）**：新背景桌布、干扰物、未见颜色/材质/形状同类物体；
+     - **L3 空间与几何泛化（OOD-Spatial）**：桌面高度变化、新工位组合、更大初始位姿误差；
+     - **L4 语言与长程组合泛化（OOD-Language/Task）**：同义改写、否定指令、已学技能的新顺序长程组合；
+     - **L5 跨本体与物理动力学泛化（OOD-Embodiment/Physics）**：换末端/相机机位、摩擦/质量/刚度变化；同时辅以**接触力安全性、完成耗时与人工接管率**等过程指标。
+- **常见错误**：
+  - 把“在训练集同场景换个摆放位置成功率高”吹成“强泛化”，缺乏 OOD 维度的清晰划分。
+  - 把 World Model 等同于纯视频生成模型（忽略必须具有 **Action-conditioned 物理一致性** 才能服务具身决策）。
+- **可选追问**：
+  1. 你同时做过 `MoCo-VLA`（VLA+RL）和 `NeroL20-agentic`（PyRUA），如果让你设计下一代双臂灵巧手系统，你会怎么把两者融合成统一架构？
+  2. 视频世界模型在做精密插孔/接触操作预测时，目前最大的物理失真问题是什么？
