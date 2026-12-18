@@ -19,10 +19,95 @@
     "deep": "10分"
   },
   "summary": {
-    "total_sessions": 0,
-    "total_answered": 0,
-    "average_score": null,
-    "last_session_date": null
+    "total_sessions": 1,
+    "total_answered": 5,
+    "average_score": 4.2,
+    "last_session_date": "2026-12-18"
   },
-  "records": []
+  "records": [
+    {
+      "question_id": "STRESS-P1-19",
+      "category": "stress-interview",
+      "asked_date": "2026-12-17",
+      "answer_summary": "指出插孔多阶段工况不一致，未对准时需 Y 轴放软找孔再变硬；准确反驳并指出配置已有 3 N 死区防自由空间漂移。",
+      "score": 7,
+      "error_reason": [
+        "口述未先声明坐标系定义（插入轴 Y、横向平面 X/Z）",
+        "遗漏与运动残差联合协同、跨任务（擦拭/开门）免手工调参两大高维论点"
+      ],
+      "mastery_level": "basic",
+      "review_count": 1,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-21",
+      "needed_hints": false,
+      "notes": "工程事实防御很扎实，需补齐结构化 3 点口述。"
+    },
+    {
+      "question_id": "STRESS-P1-18",
+      "category": "stress-interview",
+      "asked_date": "2026-12-17",
+      "answer_summary": "坦诚 K_0=[800,2000,800] 是兼顾真机冷启动效率的工程局限，提出用同 K_0 固定导纳基线对比验证变刚度优势。",
+      "score": 7,
+      "error_reason": [
+        "未主动提出看归一化输出 u 相对 0 的阶段性偏移作为 RL 增量学习铁证",
+        "简历中“自发涌现”措辞在非对称 K_0 先验下易遭审稿人/面试官挑战"
+      ],
+      "mastery_level": "basic",
+      "review_count": 1,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-21",
+      "needed_hints": false,
+      "notes": "科研诚实度极佳，建议后续补 u 空间统计或各向同性 K_0=[1000,1000,1000] 验证。"
+    },
+    {
+      "question_id": "VLA-004",
+      "category": "vla",
+      "asked_date": "2026-12-17",
+      "answer_summary": "答对去噪步数与 Action Expert 层数正交（步数×层数）及观测不变；但误将 VLM/Expert 前向次数说成由层数决定，漏掉单向 Attention Mask 隔离。",
+      "score": 5,
+      "error_reason": [
+        "混淆网络层数（深度）与前向传播次数（应为 1 次 VLM Prefill + 10 次 Action Expert）",
+        "漏答 Prefix 禁止 attend Suffix 的单向 Attention Mask 隔离条件"
+      ],
+      "mastery_level": "insufficient",
+      "review_count": 1,
+      "interval_stage": 0,
+      "next_review_date": "2026-12-19",
+      "needed_hints": false,
+      "notes": "已入错题本，+1 天回炉。"
+    },
+    {
+      "question_id": "RL-008",
+      "category": "reinforcement-learning",
+      "asked_date": "2026-12-17",
+      "answer_summary": "误将 truncated 理解为惩罚，漏答变长动作块 Bellman TD Target 公式；随后通过主动提问掌握了 Bootstrap 与 TD Target 两大部分组成。",
+      "score": 2,
+      "error_reason": [
+        "未写出变长 n 步动作块 Bellman TD Target 公式及实际步数折扣 γ^n",
+        "混淆 terminated（物理真终止，关 Bootstrap）与 truncated（时间截断，须保留 Bootstrap）"
+      ],
+      "mastery_level": "not_mastered",
+      "review_count": 1,
+      "interval_stage": 0,
+      "next_review_date": "2026-12-19",
+      "needed_hints": false,
+      "notes": "已入错题本，+1 天必考公式手写与变式复测。"
+    },
+    {
+      "question_id": "STRESS-P2-05",
+      "category": "stress-interview",
+      "asked_date": "2026-12-18",
+      "answer_summary": "坦诚不熟并请求结合项目源码解答；已通过大白话与 10 个核心术语完成系统复盘。",
+      "score": 0,
+      "error_reason": [
+        "未能复述 PyRUA 四层安全防线（CellWorker 沙盒、IK/限位硬拒绝、100Hz 限速+measured_hold、CanSession 守护）及失效边界"
+      ],
+      "mastery_level": "not_mastered",
+      "review_count": 1,
+      "interval_stage": 0,
+      "next_review_date": "2026-12-19",
+      "needed_hints": true,
+      "notes": "已入错题本，明天要求用自己大白话+专业术语独立复述一遍。"
+    }
+  ]
 }
