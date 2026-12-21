@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 13,
-    "average_score": 5.92,
+    "total_answered": 14,
+    "average_score": 5.86,
     "last_session_date": "2026-12-21"
   },
   "records": [
@@ -252,6 +252,23 @@
       "next_review_date": "2026-12-24",
       "needed_hints": false,
       "notes": "多模态均值问题举例非常到位！"
+    },
+    {
+      "question_id": "IL-005",
+      "category": "imitation-learning",
+      "asked_date": "2026-12-21",
+      "answer_summary": "理解速度场是把带噪动作块推向真实动作块、时间变量 t 指示去噪进度；但把“可接多模态”误作与 Diffusion 的核心区别（实际是直线路径 vs 弯曲路径），且误说直线目标速度“前期大后期小”。",
+      "score": 5,
+      "error_reason": [
+        "核心区别说偏：Diffusion 也能接多模态，Flow Matching 核心优势是直线插值路径+少步 Euler 采样",
+        "误以为直线 Flow 目标速度大小随 t 前大后小（单对样本下目标 x1-x0 恒定；推理期因边缘期望才随 x_t, t 弯曲变化）"
+      ],
+      "mastery_level": "insufficient",
+      "review_count": 1,
+      "interval_stage": 0,
+      "next_review_date": "2026-12-22",
+      "needed_hints": false,
+      "notes": "已入错题本，+1 天回炉；已澄清“1 个速度场函数 vs 推理 10 次查询得 10 个速度向量”。"
     }
   ]
 }
