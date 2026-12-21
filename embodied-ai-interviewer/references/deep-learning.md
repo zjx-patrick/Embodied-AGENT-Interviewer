@@ -183,3 +183,77 @@
 - **可选追问**：
   1. 在视触觉融合中，如果要对空间特征做门控，为什么先做 Mean Pooling 再算标量门控权重可能会漏掉局部边缘接触？应该怎么改（如空间/Token 级门控或 Attention Pooling）？
   2. 相比在普通线性层加 LoRA，在 VLA 后训练中对 VLM 使用 LoRA 而对 Action Expert 全参微调，背后的考量是什么？
+
+---
+
+## DL-009：GQA vs MHA vs MQA 与 RoPE vs 绝对位置编码
+
+- **题目编号**：`DL-009`
+- **来源**：CSDN面经同步《具身智能VLA面经总结（小鸡毛版）》（`blog.csdn.net/2303_77547168/article/details/161990436`）（2.2 #1 / 3.1 #6 / 3.1 #9）
+- **更新时间**：`2026-12-21`
+- **难度**：进阶
+- **知识标签**：`GQA`, `MQA`, `MHA`, `RoPE`, `KV Cache`, `Positional Encoding`
+- **考察重点**：
+  - 对比 MHA、MQA、GQA 的 K/V 头共享结构及对 KV Cache 显存和解码带宽的压缩比例。
+  - 解释为什么现代 VLM/LLM（Llama / Qwen / Gemma / $\pi_0$）普遍采用 **RoPE（旋转位置编码）** 替代传统绝对位置编码。
+- **参考答案**：
+  1. **MHA vs MQA vs GQA**：
+     - **MHA**（Multi-Head）：$H$ 个 Q Head 配 $H$ 组独立 K/V Head，表达力最强但 KV Cache 显存与 Decode 带宽开销最大；
+     - **MQA**（Multi-Query）：所有 $H$ 个 Q Head 共享 **1 组** K/V Head，KV Cache 压小 $H$ 倍，但可能掉精度、训练不稳定；
+     - **GQA**（Grouped-Query）：折中方案，将 $H$ 个 Q Head 分为 $G$ 组，每组共享 1 组 K/V Head（如 $H=32, G=8$ 则每 4 个 Q 共享 1 组 K/V），显存和带宽降 $4\times$ 且几乎不掉点。
+  2. **RoPE vs 绝对位置编码**：绝对位置编码直接加在词嵌入上，只编码绝对下标，外推到更长序列极差且经多层网络后相对距离信息衰减；**RoPE 在每一层直接对 Q 和 K 的两两特征维施加旋转矩阵 $R(m\theta)$**，使得点积 $\langle R(m\theta)q, R(n\theta)k \rangle = q^T R((n-m)\theta) k$ **天然只依赖于相对位置 $(n-m)$**，无额外参数、外推性更好，且不修改 V（仅旋转匹配打分，不污染内容向量）。
+- **常见错误**：
+  - 误以为 GQA 减少了 Q 的投影计算量（Q 仍保留全部 $H$ 头，减少的是 K/V 投影与 KV Cache 显存/读写）。
+  - 误以为 RoPE 也旋转了 V（只旋转 Q 和 K！）。
+- **可选追问**：
+  1. 在 GQA 中实现 KV Cache 时，`repeat_interleave` 广播 K/V 是在存储时就展开还是在计算注意力前一刻才展开？为什么？
+  2. 多模态 VLM 扩展到 2D 图像或时空视频时，RoPE 如何升级为 2D/3D RoPE（M-RoPE）？
+
+---
+
+## DL-010：BatchNorm vs LayerNorm、`model.eval()`、Temperature 与 CLIP / BLIP 损失
+
+- **题目编号**：`DL-010`
+- **来源**：CSDN面经同步《具身智能VLA面经总结（小鸡毛版）》（`blog.csdn.net/2303_77547168/article/details/161990436`）（3.2 #3/#4 / 3.3 #1/#2 / 3.4 #3/#4/#5）
+- **更新时间**：`2026-12-21`
+- **难度**：基础
+- **知识标签**：`BatchNorm vs LayerNorm`, `model.eval()`, `Temperature`, `CLIP`, `BLIP`
+- **考察重点**：
+  - 准确指出 BatchNorm（沿 batch 维）与 LayerNorm（沿单样本特征维）的差异及为何 Transformer / 变长序列 / 小 batch 真机训练选 LayerNorm / RMSNorm。
+  - 讲清 `model.eval()` 对 Dropout 与 BatchNorm 的影响（现代纯 LN+无 Dropout 大模型推理仍建议设 `eval()` 养成规范）、Temperature 调节 Softmax 分布尖锐度，以及 CLIP/BLIP 预训练损失。
+- **参考答案**：
+  1. **BatchNorm vs LayerNorm**：BN 对每个通道跨整个 Batch（及空间）求均值方差，推理期依赖滑动统计量 `running_mean/var`，**小 batch（如 batch=1/2）或变长 padding 序列会严重失稳**；LN 对**单个样本内部**跨特征维求均值方差，与 Batch 大小完全无关、训练推理行为完全一致，是 Transformer 标配（LLM 常用更快的 RMSNorm：省去减均值与偏置）。
+  2. **`model.eval()` 作用**：① **关闭 Dropout**（不随机丢弃且不再做 $1/(1-p)$ 缩放）；② **切换 BN 使用 `running_mean/var`** 而非当前 batch 统计量。即便现代 LLM/VLA 推理时经常 `dropout=0` 且用 LN/RMSNorm，调用 `eval()` 仍是必须工程习惯（避免子模块含默认 Dropout/BN 时悄然掉点）。
+  3. **Temperature $\tau$**：在 Softmax 前除以下采样温度 $z_i / \tau$：$\tau \to 0$ 分布极端尖锐趋近贪心 `argmax`（确定性强但易重复）；$\tau > 1$ 分布更平坦（多样性高但易胡说）；在 CLIP 对比学习里可学习温度参数同样用于调节正负样本对相似度梯度尖锐度。
+  4. **CLIP 与 BLIP 三大 Loss**：
+     - **CLIP**：对称图文对比损失 **ITC**（InfoNCE，拉近同对图文、推远 batch 内异对图文）；
+     - **BLIP** 三损失：**ITC**（对比对齐）、**ITM**（图文匹配二分类 + 难负例挖掘 Hard Negative Mining）、**LM**（基于图像自回归生成描述 Captioning）。
+- **常见错误**：
+  - 认为 `model.eval()` 会自动关闭梯度计算（不会！关梯度必须用 `torch.no_grad()` 或 `torch.inference_mode()`！）。
+- **可选追问**：
+  1. 对比 `torch.no_grad()` 和 `torch.inference_mode()` 的区别，以及为什么 `batch_size=1` 在线真机 RL 时往往用 LayerNorm 而不用 BatchNorm？
+
+---
+
+## DL-011：多卡分布式训练（DP / DDP / FSDP / TP / PP）与长序列 KV Cache 显存优化
+
+- **题目编号**：`DL-011`
+- **来源**：CSDN面经同步《具身智能VLA面经总结（小鸡毛版）》（`blog.csdn.net/2303_77547168/article/details/161990436`）（3.1 #7 / 3.5 #2）
+- **更新时间**：`2026-12-21`
+- **难度**：进阶
+- **知识标签**：`Distributed Training`, `DDP`, `FSDP`, `ZeRO`, `TP/PP`, `KV Cache`
+- **考察重点**：
+  - 清晰区分 DP、DDP、FSDP（ZeRO-3）、TP（张量并行）、PP（流水线并行）各自切分的对象与通信开销。
+  - 列举长序列机器人任务中防 KV Cache 爆显存的实用手段。
+- **参考答案**：
+  1. **分布式并行全景**：
+     - **DP**（单进程多线程，已淘汰）：主卡显存与 GIL 瓶颈严重；
+     - **DDP**（多进程数据并行）：每卡放完整模型+优化器，仅切数据 batch，反向传播用 **All-Reduce** 同步梯度（单卡能放下模型时首选）；
+     - **FSDP / ZeRO**：ZeRO-1 切优化器状态、ZeRO-2 再切梯度、**ZeRO-3 / FSDP 连模型参数也切到各卡**，前/反向按需 All-Gather 用完即释放，显著降低单卡显存门槛；
+     - **TP（张量并行，如 Megatron）**：把单层大矩阵按行/列切到多卡（通信极密，只适合机内 NVLink 高速互联）；
+     - **PP（流水线并行）**：按模型层切分到不同卡（通信量小，适合跨机，需 Micro-batch 缓解流水线气泡）。
+  2. **长序列防 KV Cache OOM**：GQA/MQA、视觉/触觉 Token 压缩（Resampler / Pixel Shuffle）、**滑动窗口注意力（Sliding Window）**、**PagedAttention（vLLM 分页防碎片）**、KV Cache **INT8/FP8 量化**、以及 VLA 场景下的**低频关键帧抽样/Prefix KV 复用**。
+- **常见错误**：
+  - 混淆数据并行（切 Batch）与张量并行（切单层权重矩阵），或以为 DDP 能把放不进单卡的大模型“平摊”到多卡上（不能！每卡仍存完整模型，需要 FSDP/ZeRO-3 或 TP/PP！）。
+- **可选追问**：
+  1. 如果用 `bf16` 训练一个 7B 模型并开 AdamW，大致需要多少 GB 显存存权重、梯度和优化器状态？（经验估算：16 bytes/param × 7B ≈ 112 GB，不含激活值！）
