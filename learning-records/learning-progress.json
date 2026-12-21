@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 16,
-    "average_score": 5.88,
+    "total_answered": 17,
+    "average_score": 5.76,
     "last_session_date": "2026-12-21"
   },
   "records": [
@@ -304,6 +304,24 @@
       "next_review_date": "2026-12-24",
       "needed_hints": false,
       "notes": "主干清晰，可自然衔接 NeroL20 双臂独立外参拟合（17拟合+6独立验证）加分！"
+    },
+    {
+      "question_id": "CTRL-004",
+      "category": "robot-control",
+      "asked_date": "2026-12-21",
+      "answer_summary": "误将 Jamming/Wedging 解释为“未入孔 vs 入孔卡侧面”；答出往法向/轴向移动解除卡死，但漏答必须先微退卸载释放锁死应力以及摩擦锥几何自锁原因。",
+      "score": 4,
+      "error_reason": [
+        "概念错误：Jamming 和 Wedging 都发生在【入孔后的两点接触】阶段，区别是力不平衡 vs 摩擦锥几何自锁",
+        "未解释 Wedging 越推越死的原因（推力增大导致法向力与摩擦力同比例暴涨）",
+        "漏答 AJR 必备第一步：先短距微退/拔出卸载，再调姿态/双向法向逃逸"
+      ],
+      "mastery_level": "insufficient",
+      "review_count": 1,
+      "interval_stage": 0,
+      "next_review_date": "2026-12-22",
+      "needed_hints": false,
+      "notes": "共同一作论文标题就是 Jamming-free，面试必考！已入错题本，+1 天回炉。"
     }
   ]
 }
