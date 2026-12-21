@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 11,
-    "average_score": 5.82,
+    "total_answered": 12,
+    "average_score": 5.83,
     "last_session_date": "2026-12-21"
   },
   "records": [
@@ -218,6 +218,23 @@
       "next_review_date": "2026-12-22",
       "needed_hints": false,
       "notes": "已入错题本，+1 天回炉（同时可配合 CODE-014 LoRALinear 巩固）。"
+    },
+    {
+      "question_id": "CTRL-005",
+      "category": "robot-control",
+      "asked_date": "2026-12-21",
+      "answer_summary": "准确说出阻抗（位置→受力）与导纳（受力→位置）的因果方向；但口误称“UR5 没有关节角模式”（实为缺少高频开放的关节力矩控制模式 Torque Mode），未提 M-D-K 方程及接触稳定性权衡。",
+      "score": 6,
+      "error_reason": [
+        "重大口误：UR5 有位置/关节角模式（servoL/servoJ），真正缺的是高频【关节力矩控制模式】",
+        "未写出统一二阶 M-D-K 目标方程及二者抗摩擦/刚性接触稳定性权衡"
+      ],
+      "mastery_level": "basic",
+      "review_count": 1,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-24",
+      "needed_hints": false,
+      "notes": "记住“没有力矩接口”而不是“没有关节角模式”，控制面高频得分点。"
     }
   ]
 }
