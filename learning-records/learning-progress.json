@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 9,
-    "average_score": 5.33,
+    "total_answered": 10,
+    "average_score": 5.7,
     "last_session_date": "2026-12-21"
   },
   "records": [
@@ -182,6 +182,22 @@
       "next_review_date": "2026-12-24",
       "needed_hints": false,
       "notes": "主动点出 π0 Joint Attention 差异很加分！"
+    },
+    {
+      "question_id": "STRESS-P3-07",
+      "category": "deployment",
+      "asked_date": "2026-12-21",
+      "answer_summary": "准确区分同步（执行完再算）与异步（执行中并行后台算下一块），并清晰说明按发送推理时的时间网格过滤落后于当前时间的过期步、用后续步块替换未来动作队列。",
+      "score": 9,
+      "error_reason": [
+        "可补充 3 个加分工程细节：水位线 refill_threshold_steps + 单 in-flight 限制、截止时间 now + execution_margin_s（留安全裕量）、以及异步消除的是停顿而非真实延迟（可引出 RTC/Soft Mask）"
+      ],
+      "mastery_level": "proficient",
+      "review_count": 1,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-24",
+      "needed_hints": false,
+      "notes": "截至目前最高分！非常准确对应 RoboWeave RollingInferenceController 核心逻辑。"
     }
   ]
 }
