@@ -1038,3 +1038,228 @@
   ```
 - **复杂度与边界条件**：时间 $O(M \cdot K \cdot \log N)$（$M$ 网格点数、$K$ 传感器数、$N$ 单路长度；若网格单调递增可用双指针优化至 $O(M \cdot K + \sum N_k)$！），空间 $O(M \cdot K)$。边界：某路传感器在 `t_grid` 前尚未产出任何帧（`idx == -1`）、空流、传感器卡死导致 `skew > max_age_s` 标记 `stale`。
 - **可选追问**：离线批处理海量轨迹时，如何把上面 $O(M \log N)$ 的二分查找改写成 $O(M + N)$ 的单调双指针版本？如果允许某路外设存在已知固定传输延迟 `offset_s`，应该加在 `t_grid` 还是减在 `ts_list` 上？
+
+---
+
+## 第四部分：CSDN 面经高频补充算法与数学题（6 题，含 Class 版与函数版）
+
+### CODE-026：矩阵顺时针旋转 90 度（LeetCode 48）
+
+- **题目编号**：`CODE-026`
+- **来源**：CSDN面经同步《具身智能VLA面经总结（小鸡毛版）》（`blog.csdn.net/2303_77547168/article/details/161990436`）（5 #4）
+- **更新时间**：`2026-12-21`
+- **难度**：基础
+- **知识标签**：`Matrix`, `In-place`, `LeetCode 48`
+- **考察重点**：原地旋转 $n 	imes n$ 矩阵：**先沿主对角线转置，再逐行左右翻转**。
+- **参考答案**：
+  ```python
+  # 1) 普通函数版本
+  def rotate_matrix(matrix: list[list[int]]) -> None:
+      n = len(matrix)
+      for i in range(n):
+          for j in range(i + 1, n):
+              matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]
+      for row in matrix:
+          row.reverse()
+
+  # 2) Class 版本
+  class Solution:
+      def rotate(self, matrix: list[list[int]]) -> None:
+          rotate_matrix(matrix)
+  ```
+- **复杂度与边界条件**：时间 $O(n^2)$，空间 $O(1)$（原地）。边界：空矩阵、`1×1` 矩阵；逆时针旋转 90° 则改为“先逐行左右翻转再转置”。
+- **可选追问**：如果是 $m 	imes n$ 非方阵旋转 90°（需开新矩阵），下标映射关系是什么？
+
+---
+
+### CODE-027：环形链表 II——找入环节点（LeetCode 142）
+
+- **题目编号**：`CODE-027`
+- **来源**：CSDN面经同步《具身智能VLA面经总结（小鸡毛版）》（`blog.csdn.net/2303_77547168/article/details/161990436`）（5 #7）
+- **更新时间**：`2026-12-21`
+- **难度**：进阶
+- **知识标签**：`Linked List`, `Floyd Cycle Detection`, `Two Pointers`, `LeetCode 142`
+- **考察重点**：快慢指针判环 + 相遇后重置一指针回 `head` 同速前进再相遇即为入环点（$a = c + (k-1)(b+c)$）。
+- **参考答案**：
+  ```python
+  class ListNode:
+      def __init__(self, val: int = 0, next: "ListNode | None" = None):
+          self.val = val
+          self.next = next
+
+  # 1) 普通函数版本
+  def detect_cycle(head: ListNode | None) -> ListNode | None:
+      slow = fast = head
+      while fast and fast.next:
+          slow = slow.next
+          fast = fast.next.next
+          if slow is fast:
+              ptr = head
+              while ptr is not slow:
+                  ptr = ptr.next
+                  slow = slow.next
+              return ptr
+      return None
+
+  # 2) Class 版本
+  class Solution:
+      def detectCycle(self, head: ListNode | None) -> ListNode | None:
+          return detect_cycle(head)
+  ```
+- **复杂度与边界条件**：时间 $O(n)$，空间 $O(1)$。边界：空链表、单节点无环、单节点自环。
+- **可选追问**：请用 3 行代数推导证明为什么 `ptr` 从 `head` 和 `slow` 从相遇点同速出发必定刚好在入环点相遇？
+
+---
+
+### CODE-028：搜索二维有序矩阵（LeetCode 74）
+
+- **题目编号**：`CODE-028`
+- **来源**：CSDN面经同步《具身智能VLA面经总结（小鸡毛版）》（`blog.csdn.net/2303_77547168/article/details/161990436`）（5 #8）
+- **更新时间**：`2026-12-21`
+- **难度**：基础
+- **知识标签**：`Binary Search`, `Matrix`, `LeetCode 74`
+- **考察重点**：将每行递增且行首大于上行尾的 $m 	imes n$ 矩阵逻辑拉平成一维有序数组做一次二分查找。
+- **参考答案**：
+  ```python
+  # 1) 普通函数版本
+  def search_matrix(matrix: list[list[int]], target: int) -> bool:
+      if not matrix or not matrix[0]:
+          return False
+      m, n = len(matrix), len(matrix[0])
+      left, right = 0, m * n - 1
+      while left <= right:
+          mid = left + (right - left) // 2
+          val = matrix[mid // n][mid % n]
+          if val == target:
+              return True
+          if val < target:
+              left = mid + 1
+          else:
+              right = mid - 1
+      return False
+
+  # 2) Class 版本
+  class Solution:
+      def searchMatrix(self, matrix: list[list[int]], target: int) -> bool:
+          return search_matrix(matrix, target)
+  ```
+- **复杂度与边界条件**：时间 $O(\log(mn))$，空间 $O(1)$。边界：空矩阵、单元素矩阵、目标不在值域内。
+- **可选追问**：如果改为“每行递增且每列递增，但行首不保证大于上行尾”（LeetCode 240），还能拉平二分吗？应改用什么策略（从右上角 Z 字查找 $O(m+n)$）？
+
+---
+
+### CODE-029：二分法求平方根（整数版与浮点精度版，LeetCode 69）
+
+- **题目编号**：`CODE-029`
+- **来源**：CSDN面经同步《具身智能VLA面经总结（小鸡毛版）》（`blog.csdn.net/2303_77547168/article/details/161990436`）（5 #10）
+- **更新时间**：`2026-12-21`
+- **难度**：基础
+- **知识标签**：`Binary Search`, `Numerical`, `LeetCode 69`
+- **考察重点**：整数向下取整二分，以及给定误差 `eps` 的浮点平方根（注意 `0 < x < 1` 时右边界需设为 `max(1.0, x)`！）。
+- **参考答案**：
+  ```python
+  # 1) 普通函数版本（整数向下取整 + 浮点高精度版）
+  def my_sqrt_int(x: int) -> int:
+      if x < 0:
+          raise ValueError("x must be non-negative")
+      left, right, ans = 0, x, 0
+      while left <= right:
+          mid = left + (right - left) // 2
+          if mid * mid <= x:
+              ans = mid
+              left = mid + 1
+          else:
+              right = mid - 1
+      return ans
+
+  def my_sqrt_float(x: float, eps: float = 1e-7) -> float:
+      if x < 0:
+          raise ValueError("x must be non-negative")
+      lo, hi = 0.0, max(1.0, float(x))
+      while hi - lo > eps:
+          mid = (lo + hi) * 0.5
+          if mid * mid <= x:
+              lo = mid
+          else:
+              hi = mid
+      return (lo + hi) * 0.5
+
+  # 2) Class 版本
+  class Solution:
+      def mySqrt(self, x: int) -> int:
+          return my_sqrt_int(x)
+  ```
+- **复杂度与边界条件**：时间 $O(\log x)$（浮点版 $O(\log(\max(1,x)/	ext{eps}))$），空间 $O(1)$。边界：`x = 0`、`x = 1`、`x < 0`、`x = 0.25`（此时 $\sqrt{0.25} = 0.5 > 0.25$，若 `hi = x` 就错了！）。
+- **可选追问**：如何用牛顿迭代法实现更快的二次收敛开平方根？
+
+---
+
+### CODE-030：接雨水（双指针 $O(1)$ 空间，LeetCode 42）
+
+- **题目编号**：`CODE-030`
+- **来源**：CSDN面经同步《具身智能VLA面经总结（小鸡毛版）》（`blog.csdn.net/2303_77547168/article/details/161990436`）（5 #11）
+- **更新时间**：`2026-12-21`
+- **难度**：困难
+- **知识标签**：`Two Pointers`, `Monotonic Stack`, `LeetCode 42`
+- **考察重点**：双指针维护 `left_max` / `right_max`——哪一侧更矮就先结算哪一侧，因为该侧积水高度只受自身侧最大值限制。
+- **参考答案**：
+  ```python
+  # 1) 普通函数版本（双指针最优空间）
+  def trap_rain_water(height: list[int]) -> int:
+      left, right = 0, len(height) - 1
+      left_max = right_max = water = 0
+      while left < right:
+          if height[left] < height[right]:
+              if height[left] >= left_max:
+                  left_max = height[left]
+              else:
+                  water += left_max - height[left]
+              left += 1
+          else:
+              if height[right] >= right_max:
+                  right_max = height[right]
+              else:
+                  water += right_max - height[right]
+              right -= 1
+      return water
+
+  # 2) Class 版本
+  class Solution:
+      def trap(self, height: list[int]) -> int:
+          return trap_rain_water(height)
+  ```
+- **复杂度与边界条件**：时间 $O(n)$，空间 $O(1)$。边界：长度 `< 3` 返回 `0`、全递增/递减数组返回 `0`、全相等返回 `0`。
+- **可选追问**：如果改为二维接雨水（LeetCode 407），为什么双指针不再适用而要换成小根堆 BFS？
+
+---
+
+### CODE-031：概率题——单位圆内均匀随机点到圆心的期望路径长度
+
+- **题目编号**：`CODE-031`
+- **来源**：CSDN面经同步《具身智能VLA面经总结（小鸡毛版）》（`blog.csdn.net/2303_77547168/article/details/161990436`）（5 #12）
+- **更新时间**：`2026-12-21`
+- **难度**：基础
+- **知识标签**：`Probability`, `Monte Carlo`, `Uniform Sampling`, `ByteDance/Xiaomi`
+- **考察重点**：经典易错概率陷阱！**圆内面积均匀随机采样不能令 `r ~ U(0, R)`（那样点会扎堆在圆心！），正确是 `r = R * sqrt(U)`**，从而期望距离 $\mathbb{E}[r] = \int_0^R r \cdot rac{2r}{R^2}\,dr = \mathbf{rac{2}{3} R}$（不是 $rac{1}{2} R$！）。
+- **参考答案**：
+  ```python
+  import math, random
+
+  # 1) 普通函数版本（蒙特卡洛验证：正确采样 r = R * sqrt(u) -> 趋近 2R/3）
+  def expected_radius_mc(radius: float = 1.0, samples: int = 200_000, seed: int = 42) -> float:
+      if radius < 0 or samples <= 0:
+          raise ValueError("radius must be >= 0 and samples must be > 0")
+      rng = random.Random(seed)
+      total = sum(radius * math.sqrt(rng.random()) for _ in range(samples))
+      return total / samples
+
+  # 2) Class 版本
+  class CircleExpectation:
+      def analytic(self, radius: float = 1.0) -> float:
+          return (2.0 / 3.0) * radius
+
+      def simulate(self, radius: float = 1.0, samples: int = 200_000, seed: int = 42) -> float:
+          return expected_radius_mc(radius, samples, seed)
+  ```
+- **复杂度与边界条件**：解析解时间 $O(1)$；蒙特卡洛时间 $O(N)$、空间 $O(1)$。边界：`radius == 0` 返回 `0`。核心陷阱：错误地直接 `r = R * random()` 会算出 `R/2`。
+- **可选追问**：如果从圆内均匀随机点改为**三维球体内**均匀随机点，期望距离是多少？（$rac{3}{4}R$，因为 $r = R \cdot U^{1/3}$！）
