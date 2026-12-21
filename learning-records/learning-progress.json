@@ -19,10 +19,10 @@
     "deep": "10分"
   },
   "summary": {
-    "total_sessions": 1,
-    "total_answered": 5,
-    "average_score": 4.2,
-    "last_session_date": "2026-12-18"
+    "total_sessions": 2,
+    "total_answered": 8,
+    "average_score": 5.5,
+    "last_session_date": "2026-12-21"
   },
   "records": [
     {
@@ -62,36 +62,36 @@
     {
       "question_id": "VLA-004",
       "category": "vla",
-      "asked_date": "2026-12-17",
-      "answer_summary": "答对去噪步数与 Action Expert 层数正交（步数×层数）及观测不变；但误将 VLM/Expert 前向次数说成由层数决定，漏掉单向 Attention Mask 隔离。",
-      "score": 5,
+      "asked_date": "2026-12-21",
+      "answer_summary": "准确说明 Prefix 为视觉/语言 Token、Suffix 为动作专家 Token，且 Prefix 因单向 Mask 不能看到 Suffix 所以不会被噪声污染，支持 KV 缓存复用。",
+      "score": 8,
       "error_reason": [
-        "混淆网络层数（深度）与前向传播次数（应为 1 次 VLM Prefill + 10 次 Action Expert）",
-        "漏答 Prefix 禁止 attend Suffix 的单向 Attention Mask 隔离条件"
+        "未顺带提 Prefix 含视触觉/（SmolVLA）本体状态、Suffix 含带噪动作块与时间步 t 嵌入",
+        "未显式补一句“同一帧观测 10 步内不变”及“Suffix 内部双向注意力协调动作块”"
       ],
-      "mastery_level": "insufficient",
-      "review_count": 1,
-      "interval_stage": 0,
-      "next_review_date": "2026-12-19",
+      "mastery_level": "proficient",
+      "review_count": 2,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-24",
       "needed_hints": false,
-      "notes": "已入错题本，+1 天回炉。"
+      "notes": "从 Session 01 的 5/10 提升至 8/10，核心机制已攻克！+3 天巩固。"
     },
     {
       "question_id": "RL-008",
       "category": "reinforcement-learning",
-      "asked_date": "2026-12-17",
-      "answer_summary": "误将 truncated 理解为惩罚，漏答变长动作块 Bellman TD Target 公式；随后通过主动提问掌握了 Bootstrap 与 TD Target 两大部分组成。",
-      "score": 2,
+      "asked_date": "2026-12-19",
+      "answer_summary": "对超力停机（safety_fault）和时间截断（truncated）回答“都开”Bootstrap，未写出变长 6 步块 TD Target 公式。",
+      "score": 1,
       "error_reason": [
-        "未写出变长 n 步动作块 Bellman TD Target 公式及实际步数折扣 γ^n",
-        "混淆 terminated（物理真终止，关 Bootstrap）与 truncated（时间截断，须保留 Bootstrap）"
+        "超力停机属于 terminated=True 物理真终止，必须关 Bootstrap（乘 0）",
+        "漏写 6 步变长块 TD Target 公式及实际步数折扣 γ^6"
       ],
       "mastery_level": "not_mastered",
-      "review_count": 1,
+      "review_count": 2,
       "interval_stage": 0,
-      "next_review_date": "2026-12-19",
+      "next_review_date": "2026-12-22",
       "needed_hints": false,
-      "notes": "已入错题本，+1 天必考公式手写与变式复测。"
+      "notes": "已澄清超限停机进 Replay 的真实代码链路（terminated=True、-0.5、入 contact_neg），仍待独立复测。"
     },
     {
       "question_id": "STRESS-P2-05",
@@ -105,9 +105,60 @@
       "mastery_level": "not_mastered",
       "review_count": 1,
       "interval_stage": 0,
-      "next_review_date": "2026-12-19",
+      "next_review_date": "2026-12-22",
       "needed_hints": true,
-      "notes": "已入错题本，明天要求用自己大白话+专业术语独立复述一遍。"
+      "notes": "仍待独立复述验收。"
+    },
+    {
+      "question_id": "STRESS-P2-03",
+      "category": "stress-interview",
+      "asked_date": "2026-12-21",
+      "answer_summary": "理解 MCP 桥梁作用及单 python 工具组合变量/循环/复用状态的优势；但简答版误说“大模型先建立沙盒”，漏掉 Pipe RPC 与 PNG ImageContent 回传及 finish 自报边界。",
+      "score": 6,
+      "error_reason": [
+        "主体混淆：沙盒和 MCP 服务由 PyRUA 宿主机创建，而非大模型创建",
+        "漏答 Pipe RPC 代理隔离、ImageContent 多模态图回传及 finish 仅 Agent 自报成功"
+      ],
+      "mastery_level": "basic",
+      "review_count": 1,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-24",
+      "needed_hints": false,
+      "notes": "已通过源码对比厘清 Codex 代码与 13 个白名单按钮（如 localize 接收 pixel 算 3D）的分工。"
+    },
+    {
+      "question_id": "IL-006",
+      "category": "imitation-learning",
+      "asked_date": "2026-12-21",
+      "answer_summary": "准确说清 DAgger 模仿纠错和 RECAP 训价值函数打 positive/negative 带条件重训；但把 RLT 简化为“人工纠错训 actor”，漏掉 Critic/环境奖励/-Q 梯度。",
+      "score": 7,
+      "error_reason": [
+        "RLT 漏掉 Twin Critic、环境奖励与 -Q 梯度（仅人工纠错会退化为 HG-DAgger）",
+        "RECAP 未点明打标依据是 Advantage 而非仅看整局成败；未区分经典 DAgger 与 HG-DAgger"
+      ],
+      "mastery_level": "basic",
+      "review_count": 1,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-24",
+      "needed_hints": false,
+      "notes": "理解框架很清晰，需记住“RLT 灵魂是 BC + -Q 与双 Critic”。"
+    },
+    {
+      "question_id": "DEP-001",
+      "category": "deployment",
+      "asked_date": "2026-12-21",
+      "answer_summary": "说准 LeRobot v3 合并文件通过 meta 标边界降低文件读取开销；但未讲清自研 RoboWeave 的真实痛点，且漏答 meta/ 目录具体内容。",
+      "score": 5,
+      "error_reason": [
+        "未具体说出 RoboWeave 相对原生 LeRobot 的核心增量（高频导纳、依赖隔离、共享内存严格因果对齐、事务式录制）",
+        "v2.1 应为每条 episode 独立 .parquet/.mp4 文件而非目录；漏答 meta/ 四个文件（尤其中断归一化契约 stats.json）"
+      ],
+      "mastery_level": "insufficient",
+      "review_count": 1,
+      "interval_stage": 0,
+      "next_review_date": "2026-12-22",
+      "needed_hints": false,
+      "notes": "已入错题本，+1 天回炉。"
     }
   ]
 }
