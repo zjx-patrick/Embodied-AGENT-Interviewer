@@ -9,7 +9,13 @@
       "强化学习算法"
     ]
   },
-  "review_intervals_days": [1, 3, 7, 14, 30],
+  "review_intervals_days": [
+    1,
+    3,
+    7,
+    14,
+    30
+  ],
   "mastery_scale": {
     "unassessed": "新题未评估",
     "not_mastered": "0-3分",
@@ -20,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 8,
-    "average_score": 5.13,
+    "total_answered": 9,
+    "average_score": 5.33,
     "last_session_date": "2026-12-21"
   },
   "records": [
@@ -159,6 +165,23 @@
       "next_review_date": "2026-12-22",
       "needed_hints": false,
       "notes": "已入错题本，+1 天回炉。"
+    },
+    {
+      "question_id": "DL-002",
+      "category": "deep-learning",
+      "asked_date": "2026-12-21",
+      "answer_summary": "准确说出 Cross-Attention 中 Q 来自动作专家、K/V 来自 Prefix，并主动区分 π0 联合 Attention 中 K/V 来自两边拼接；答出除以缩放因子防分数过大，但漏答 Softmax 饱和导致梯度消失与方差=d_k。",
+      "score": 7,
+      "error_reason": [
+        "口误写成 √k（应为 √d_k，单个头维度）",
+        "漏答关键下游后果：点积方差=d_k，不除会让 Softmax 趋近 one-hot 进入饱和区引发梯度消失"
+      ],
+      "mastery_level": "basic",
+      "review_count": 1,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-24",
+      "needed_hints": false,
+      "notes": "主动点出 π0 Joint Attention 差异很加分！"
     }
   ]
 }
