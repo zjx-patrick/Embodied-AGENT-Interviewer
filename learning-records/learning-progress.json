@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 10,
-    "average_score": 6.2,
+    "total_answered": 11,
+    "average_score": 5.82,
     "last_session_date": "2026-12-21"
   },
   "records": [
@@ -200,6 +200,24 @@
       "next_review_date": "2026-12-24",
       "needed_hints": false,
       "notes": "截至目前最高分！非常准确对应 RoboWeave RollingInferenceController 核心逻辑。"
+    },
+    {
+      "question_id": "DL-008",
+      "category": "deep-learning",
+      "asked_date": "2026-12-21",
+      "answer_summary": "误说成“低秩矩阵乘上模型参数”（应为冻结 W0 + 低秩旁路相加 BA）；漏答省显存/推理零延迟合并原理，以及 A、B 全零初始化导致梯度全零无法更新。",
+      "score": 2,
+      "error_reason": [
+        "公式错误：LoRA 是相加 W = W0 + (α/r)BA（并联旁路），不是相乘",
+        "漏答省显存来源（冻结 W0 省掉优化器状态）和推理零额外延迟（合并回 W0）",
+        "漏答 A、B 全零初始化会互相把对方梯度乘成 0，正确做法是一随机一全零"
+      ],
+      "mastery_level": "not_mastered",
+      "review_count": 1,
+      "interval_stage": 0,
+      "next_review_date": "2026-12-22",
+      "needed_hints": false,
+      "notes": "已入错题本，+1 天回炉（同时可配合 CODE-014 LoRALinear 巩固）。"
     }
   ]
 }
