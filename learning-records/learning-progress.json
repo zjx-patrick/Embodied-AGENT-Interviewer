@@ -27,7 +27,7 @@
   "summary": {
     "total_sessions": 2,
     "total_answered": 10,
-    "average_score": 5.7,
+    "average_score": 6.2,
     "last_session_date": "2026-12-21"
   },
   "records": [
@@ -102,18 +102,20 @@
     {
       "question_id": "STRESS-P2-05",
       "category": "stress-interview",
-      "asked_date": "2026-12-18",
-      "answer_summary": "坦诚不熟并请求结合项目源码解答；已通过大白话与 10 个核心术语完成系统复盘。",
-      "score": 0,
+      "asked_date": "2026-12-21",
+      "answer_summary": "说出独立沙盒、函数白名单、插值与安全执行边界、崩溃时独立进程兜底；但误把 CanSession 置 DOWN 清队列说成“锁死机械臂不掉下来”，且漏答 2 个失效边界和 measured_hold。",
+      "score": 5,
       "error_reason": [
-        "未能复述 PyRUA 四层安全防线（CellWorker 沙盒、IK/限位硬拒绝、100Hz 限速+measured_hold、CanSession 守护）及失效边界"
+        "关键事实错误：CanSession 只是把 SocketCAN 置 DOWN 清空积压旧指令，绝不是“锁死机械臂/机械抱闸防掉落”",
+        "漏答 2 个失效边界（无全身/双臂/桌面碰撞检测；清队列不等于物理保持，需实体急停）",
+        "漏说关节越界直接拒绝不静默裁剪、以及中断时按新鲜实测角进入 measured_hold"
       ],
-      "mastery_level": "not_mastered",
-      "review_count": 1,
+      "mastery_level": "insufficient",
+      "review_count": 2,
       "interval_stage": 0,
       "next_review_date": "2026-12-22",
-      "needed_hints": true,
-      "notes": "仍待独立复述验收。"
+      "needed_hints": false,
+      "notes": "从 0/10 进步到 5/10！务必纠正“清 CAN 队列 ≠ 锁死机械臂”，防止控制面试官当场反杀。"
     },
     {
       "question_id": "STRESS-P2-03",
