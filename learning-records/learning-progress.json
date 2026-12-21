@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 12,
-    "average_score": 5.83,
+    "total_answered": 13,
+    "average_score": 5.92,
     "last_session_date": "2026-12-21"
   },
   "records": [
@@ -235,6 +235,23 @@
       "next_review_date": "2026-12-24",
       "needed_hints": false,
       "notes": "记住“没有力矩接口”而不是“没有关节角模式”，控制面高频得分点。"
+    },
+    {
+      "question_id": "IL-002",
+      "category": "imitation-learning",
+      "asked_date": "2026-12-21",
+      "answer_summary": "用避障左/右绕行生动解释了 MSE 多峰均值撞墙问题，并准确说出 CVAE 编码器总结轨迹风格；但误以为推理时 z 从标准高斯随机采样（ACT 实际直接固定设 z=0 防抖）。",
+      "score": 7,
+      "error_reason": [
+        "经典易错点：ACT 推理时不是从 N(0,I) 随机采 z，而是直接固定设先验均值 z=0（全零向量）以保证平滑确定性输出",
+        "未补充训练时 CVAE Encoder 会偷看真实未来动作块并经重参数化+KL 散度拉向标准正态先验"
+      ],
+      "mastery_level": "basic",
+      "review_count": 1,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-24",
+      "needed_hints": false,
+      "notes": "多模态均值问题举例非常到位！"
     }
   ]
 }
