@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 15,
-    "average_score": 5.8,
+    "total_answered": 16,
+    "average_score": 5.88,
     "last_session_date": "2026-12-21"
   },
   "records": [
@@ -286,6 +286,24 @@
       "next_review_date": "2026-12-22",
       "needed_hints": false,
       "notes": "已入错题本，+1 天回炉。"
+    },
+    {
+      "question_id": "CTRL-003",
+      "category": "robot-control",
+      "asked_date": "2026-12-21",
+      "answer_summary": "准确说出 Eye-in-hand（相机↔末端）与 Eye-to-hand（相机↔Base）求解关系以及 TCP 四点法触碰同一点；但称“一般认作姿态相同”漏掉六点法，且未提 AX=XB、非共轴大旋转激励与独立验证。",
+      "score": 7,
+      "error_reason": [
+        "Eye-in-hand 通常标相机↔法兰（固定不变），而非随夹爪变的 TCP",
+        "漏答六点法（姿态不同时沿工具期望 +X/+Z 示教两点正交化定旋转矩阵）",
+        "未补充 AX=XB、至少绕两个非平行轴旋转激励、以及 TCP 定点旋转/独立验证集校验"
+      ],
+      "mastery_level": "basic",
+      "review_count": 1,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-24",
+      "needed_hints": false,
+      "notes": "主干清晰，可自然衔接 NeroL20 双臂独立外参拟合（17拟合+6独立验证）加分！"
     }
   ]
 }
