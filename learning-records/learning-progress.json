@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 14,
-    "average_score": 5.86,
+    "total_answered": 15,
+    "average_score": 5.8,
     "last_session_date": "2026-12-21"
   },
   "records": [
@@ -269,6 +269,23 @@
       "next_review_date": "2026-12-22",
       "needed_hints": false,
       "notes": "已入错题本，+1 天回炉；已澄清“1 个速度场函数 vs 推理 10 次查询得 10 个速度向量”。"
+    },
+    {
+      "question_id": "TAC-002",
+      "category": "tactile",
+      "asked_date": "2026-12-21",
+      "answer_summary": "答对连续 4 帧用于捕捉触觉动态趋势，也选对了减“空爪无接触背景帧”；但诚实表示不知道为什么不能减上一帧，未提 10 Hz vs 200 Hz 互补边界。",
+      "score": 5,
+      "error_reason": [
+        "未能解释减空爪背景帧 vs 减上一帧的物理差异（稳态捏持时减上一帧会变全黑丢失状态）",
+        "未补充 10 Hz（100 ms）无法捕获瞬态硬碰撞，须由 200 Hz 腕力导纳兜底"
+      ],
+      "mastery_level": "insufficient",
+      "review_count": 1,
+      "interval_stage": 0,
+      "next_review_date": "2026-12-22",
+      "needed_hints": false,
+      "notes": "已入错题本，+1 天回炉。"
     }
   ]
 }
