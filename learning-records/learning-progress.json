@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 20,
-    "average_score": 5.8,
+    "total_answered": 21,
+    "average_score": 5.52,
     "last_session_date": "2026-12-22"
   },
   "records": [
@@ -375,6 +375,23 @@
       "next_review_date": "2026-12-25",
       "needed_hints": false,
       "notes": "CSDN 面经同步新题首次 7/10（基本掌握），状态混淆（aliasing）的直觉很准！"
+    },
+    {
+      "question_id": "DL-009",
+      "category": "deep-learning",
+      "asked_date": "2026-12-22",
+      "answer_summary": "表示不知道 MHA/MQA/GQA 的区别以及 RoPE 相对绝对位置编码的优势。",
+      "score": 0,
+      "error_reason": [
+        "未掌握 MHA（每头独立 KV）、MQA（全头共享 1 组 KV）、GQA（分组共享 KV，省 KV Cache 显存与带宽）",
+        "未掌握 RoPE 仅旋转 Q/K 使点积天然依赖相对位置 (n-m)，外推性更好且不改 V"
+      ],
+      "mastery_level": "not_mastered",
+      "review_count": 1,
+      "interval_stage": 0,
+      "next_review_date": "2026-12-23",
+      "needed_hints": false,
+      "notes": "CSDN 高频架构题，已入错题本。"
     }
   ]
 }
