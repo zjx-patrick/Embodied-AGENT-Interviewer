@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 19,
-    "average_score": 5.74,
+    "total_answered": 20,
+    "average_score": 5.8,
     "last_session_date": "2026-12-22"
   },
   "records": [
@@ -357,6 +357,24 @@
       "next_review_date": "2026-12-23",
       "needed_hints": false,
       "notes": "CSDN 基础必考题！考前速记“竖着算 vs 横着算”、“管行为 vs 管算不算梯度”。"
+    },
+    {
+      "question_id": "VLA-013",
+      "category": "vla",
+      "asked_date": "2026-12-22",
+      "answer_summary": "准确说出多任务混训泛化强但单任务成功率可能略低、单任务微调成功率高但易过拟合；指出长序列中相似状态会让模型混淆当前阶段；漏答误差指数级累积（如 0.8^5≈32.8%）、负迁移/指令遵循退化及分层架构/恢复数据等解法。",
+      "score": 7,
+      "error_reason": [
+        "漏说最核心的量化原因：误差指数级累积（每步 0.8，连做 5 步只剩 32.8%）",
+        "未点出专业词“负迁移”（任务动力学冲突/数据失衡）以及单任务微调会丧失语言指令遵循能力",
+        "未顺带给解法：分层架构（Agent/VLM + VLA）、失败恢复数据（Recovery Demos/DAgger）、显式进度/记忆 Token"
+      ],
+      "mastery_level": "basic",
+      "review_count": 1,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-25",
+      "needed_hints": false,
+      "notes": "CSDN 面经同步新题首次 7/10（基本掌握），状态混淆（aliasing）的直觉很准！"
     }
   ]
 }
