@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 18,
-    "average_score": 6.06,
+    "total_answered": 19,
+    "average_score": 5.74,
     "last_session_date": "2026-12-22"
   },
   "records": [
@@ -340,6 +340,23 @@
       "next_review_date": "2026-12-25",
       "needed_hints": false,
       "notes": "CSDN 面经同步新题首次测评 6/10（基本掌握），直觉很准、不瞎编！"
+    },
+    {
+      "question_id": "DL-010",
+      "category": "deep-learning",
+      "asked_date": "2026-12-22",
+      "answer_summary": "表示对 LayerNorm vs BatchNorm 以及 model.eval() vs torch.no_grad() 完全不会。",
+      "score": 0,
+      "error_reason": [
+        "未掌握 BatchNorm（按 batch 跨样本归一化）与 LayerNorm（单样本内部归一化）的区别",
+        "未掌握 model.eval() 只切换 Dropout/BN 行为、不关闭梯度计算（关梯度需 torch.no_grad()/inference_mode()）"
+      ],
+      "mastery_level": "not_mastered",
+      "review_count": 1,
+      "interval_stage": 0,
+      "next_review_date": "2026-12-23",
+      "needed_hints": false,
+      "notes": "CSDN 基础必考题！考前速记“竖着算 vs 横着算”、“管行为 vs 管算不算梯度”。"
     }
   ]
 }
