@@ -26,7 +26,7 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 17,
+    "total_answered": 18,
     "average_score": 6.06,
     "last_session_date": "2026-12-22"
   },
@@ -322,6 +322,24 @@
       "next_review_date": "2026-12-22",
       "needed_hints": false,
       "notes": "共同一作论文标题就是 Jamming-free，面试必考！已入错题本，+1 天回炉。"
+    },
+    {
+      "question_id": "VLA-012",
+      "category": "vla",
+      "asked_date": "2026-12-22",
+      "answer_summary": "答对 MuJoCo 接触物理强、Isaac Sim/Lab 渲染与英伟达训练适配强、以及 3DGS 不能直接做接触密集 RL（缺少力/物理仿真）；漏答 SAPIEN、Isaac Lab 同卡大规模 GPU 并行、以及 3DGS 须耦合 MuJoCo/PhysX 才能做交互 RL。",
+      "score": 6,
+      "error_reason": [
+        "漏答 SAPIEN（ManiSkill，主打可交互关节物体如开门/抽屉）",
+        "未点明 Isaac Lab 核心优势是 PhysX 5 + 数千环境同卡 GPU 并行 RL（不只是渲染）",
+        "对 3DGS 物理交互略犹豫：需明确只是外观/几何辐射场，不含质量、摩擦、刚度与碰撞动力学"
+      ],
+      "mastery_level": "basic",
+      "review_count": 1,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-25",
+      "needed_hints": false,
+      "notes": "CSDN 面经同步新题首次测评 6/10（基本掌握），直觉很准、不瞎编！"
     }
   ]
 }
