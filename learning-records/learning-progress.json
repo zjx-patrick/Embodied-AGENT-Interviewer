@@ -27,8 +27,8 @@
   "summary": {
     "total_sessions": 2,
     "total_answered": 17,
-    "average_score": 5.76,
-    "last_session_date": "2026-12-21"
+    "average_score": 6.06,
+    "last_session_date": "2026-12-22"
   },
   "records": [
     {
@@ -85,19 +85,19 @@
     {
       "question_id": "RL-008",
       "category": "reinforcement-learning",
-      "asked_date": "2026-12-19",
-      "answer_summary": "对超力停机（safety_fault）和时间截断（truncated）回答“都开”Bootstrap，未写出变长 6 步块 TD Target 公式。",
-      "score": 1,
+      "asked_date": "2026-12-22",
+      "answer_summary": "准确答出三种结束状态 Bootstrap 开关为“关、关、开”（成功关、超力停机关、超时截断开）；漏写 1 句原因及 6 步 TD Target 公式（未写出 γ^6 与奖励累加）。",
+      "score": 6,
       "error_reason": [
-        "超力停机属于 terminated=True 物理真终止，必须关 Bootstrap（乘 0）",
-        "漏写 6 步变长块 TD Target 公式及实际步数折扣 γ^6"
+        "漏答第 2 问：6 步变长动作块 TD Target 公式（未写出 Σ γ^i r_i 与 γ^6 折扣）",
+        "未补充“物理上还能否继续执行”的 1 句判别原因"
       ],
-      "mastery_level": "not_mastered",
-      "review_count": 2,
-      "interval_stage": 0,
-      "next_review_date": "2026-12-22",
+      "mastery_level": "basic",
+      "review_count": 3,
+      "interval_stage": 1,
+      "next_review_date": "2026-12-25",
       "needed_hints": false,
-      "notes": "已澄清超限停机进 Replay 的真实代码链路（terminated=True、-0.5、入 contact_neg），仍待独立复测。"
+      "notes": "从 1/10 跃升至 6/10！已稳稳记住“关、关、开”，下次复测补公式与 γ^n 折扣。"
     },
     {
       "question_id": "STRESS-P2-05",
