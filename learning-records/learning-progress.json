@@ -26,8 +26,8 @@
   },
   "summary": {
     "total_sessions": 2,
-    "total_answered": 21,
-    "average_score": 5.52,
+    "total_answered": 22,
+    "average_score": 5.45,
     "last_session_date": "2026-12-22"
   },
   "records": [
@@ -392,6 +392,24 @@
       "next_review_date": "2026-12-23",
       "needed_hints": false,
       "notes": "CSDN 高频架构题，已入错题本。"
+    },
+    {
+      "question_id": "CTRL-008",
+      "category": "robot-control",
+      "asked_date": "2026-12-22",
+      "answer_summary": "准确概括了 PID 跟踪、MPC 预测、导纳/阻抗柔顺交互三类控制定位；漏答第 1 问动力学方程各项物理含义以及正动力学（仿真）与逆动力学（控制）区分。",
+      "score": 4,
+      "error_reason": [
+        "漏答第 1 问：M/C/g/J^T F_ext 各物理含义",
+        "未区分逆动力学（轨迹→力矩，用于控制前馈）和正动力学（力矩→加速度，用于仿真）",
+        "MPC 未点出带硬约束与滚动时域优化（Receding Horizon）"
+      ],
+      "mastery_level": "insufficient",
+      "review_count": 1,
+      "interval_stage": 0,
+      "next_review_date": "2026-12-23",
+      "needed_hints": false,
+      "notes": "用户同时主动追问 GQA 共享 KV 与 RoPE 旋转角 θ_i 的直觉意义（未计为错题）。"
     }
   ]
 }
